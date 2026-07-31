@@ -1,8 +1,9 @@
 import { apiInitializer } from "discourse/lib/api";
 
 export default apiInitializer((api) => {
-  // Where events are sent: your Plausible instance. Without a scheme fetch()
-  // would treat the host as a relative path, so default to https.
+  // Where the official script is loaded from (and therefore where events are
+  // sent): your Plausible instance. Without a scheme the URL would be treated
+  // as a relative path, so default to https.
   let host = (settings.plausible_host || "").trim().replace(/\/+$/, "");
   if (host && !/^https?:\/\//i.test(host)) {
     host = `https://${host}`;
@@ -20,7 +21,7 @@ export default apiInitializer((api) => {
       .replace(/^[a-z]+:\/\//i, "")
       .split("/")[0] || window.location.hostname;
 
-  // Audience opt-outs: bail before wiring up any listeners at all.
+  // Audience opt-outs: bail before loading the script or wiring up listeners.
   const currentUser = api.getCurrentUser();
   if (currentUser && !settings.track_logged_in_users) {
     return;
@@ -56,7 +57,7 @@ export default apiInitializer((api) => {
 
   // The privacy contract: nothing that happens on a private-message page is
   // sent, no matter which feature produced the event — a PM's URL contains
-  // its title-derived slug. Enforced centrally in track() below.
+  // its title-derived slug. Enforced centrally in send() below.
   function onPrivatePage() {
     const routeName = router?.currentRouteName || "";
     if (routeName.startsWith("userPrivateMessages")) {
@@ -69,11 +70,31 @@ export default apiInitializer((api) => {
     return false;
   }
 
-  // Talks straight to Plausible's Events API instead of loading script.js, so
-  // there is no external script to allowlist in the CSP and nothing extra for
-  // the browser to fetch. `text/plain` matches what the official script sends
-  // and avoids a CORS preflight. https://plausible.io/docs/events-api
-  function track(name, props) {
+  // ---- The official Plausible script --------------------------------------
+  // We load Plausible's own script.js (in its "manual" variant) instead of
+  // talking to the Events API directly, so the script's engagement and
+  // scroll-depth tracking work. "manual" means no automatic pageviews: we
+  // trigger every event ourselves, so the URL redaction and the
+  // private-message rule above are applied before anything leaves the
+  // browser. Engagement events reuse the URL of the last pageview we sent,
+  // so they inherit the redaction too. The script also handles the
+  // plausible_ignore localStorage opt-out and referrers natively.
+  //
+  // Injecting the script element from theme JS needs no CSP configuration on
+  // Discourse ≥ 3.3: under its strict-dynamic CSP, scripts created by
+  // already-trusted code are trusted as well.
+  //
+  // The ".local" variant is the official way to opt into localhost tracking;
+  // without it the script ignores localhost events by itself (and says so in
+  // the console).
+  const variant = settings.track_localhost
+    ? "script.manual.local.js"
+    : "script.manual.js";
+
+  let official; // the script's own window.plausible, captured once it loads
+  const pending = []; // events triggered before the script finished loading
+
+  function send(name, options) {
     if (onPrivatePage()) {
       if (settings.debug_mode) {
         // eslint-disable-next-line no-console
@@ -82,45 +103,57 @@ export default apiInitializer((api) => {
       return;
     }
 
-    const payload = {
-      name,
-      url: currentUrl(),
-      domain,
-      referrer: document.referrer || null,
-    };
-    if (props && Object.keys(props).length > 0) {
-      payload.props = props;
+    const payload = { ...options };
+    // The script prefers `u` over `url`, so only fill in our (redacted)
+    // location when the caller didn't pass either.
+    if (!payload.u && !payload.url) {
+      payload.u = currentUrl();
     }
 
     if (settings.debug_mode) {
       // eslint-disable-next-line no-console
-      console.log("[plausible]", payload);
+      console.log("[plausible]", name, payload);
     }
 
-    if (isLocalhost && !settings.track_localhost) {
-      return; // debug_mode still logged it above
+    if (official) {
+      official(name, payload);
+    } else {
+      pending.push([name, payload]);
     }
-    try {
-      // The visitor opt-out flag the official script honors.
-      if (window.localStorage.getItem("plausible_ignore") === "true") {
-        return;
-      }
-    } catch {
-      // localStorage can throw (private browsing); treat as not opted out.
-    }
-
-    fetch(`${host}/api/event`, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify(payload),
-      keepalive: true, // let the request survive a navigation away
-    }).catch(() => {});
   }
 
-  // Mirror the official script's global so other themes and plugins can send
-  // their own events: window.plausible("Event Name", { props: { ... } })
-  if (!window.plausible) {
-    window.plausible = (name, options) => track(name, options?.props);
+  // The public global other themes and plugins use to send their own events:
+  // window.plausible("Event Name", { props: { ... } }). Ours wraps the
+  // official function so those events go through the same privacy rules.
+  const guarded = (name, options) => send(name, options);
+  window.plausible = guarded;
+
+  const scriptEl = document.createElement("script");
+  scriptEl.src = `${host}/js/${variant}`;
+  scriptEl.dataset.domain = domain;
+  // Without this the script would post to the src's *origin* + /api/event,
+  // which loses any path component when plausible_host is behind a
+  // reverse-proxy subpath (e.g. https://forum.example.com/stats).
+  scriptEl.dataset.api = `${host}/api/event`;
+  scriptEl.onload = () => {
+    // The script replaces window.plausible with its own trigger function;
+    // capture it, reinstate the guarded wrapper, and flush anything queued.
+    official = window.plausible;
+    window.plausible = guarded;
+    pending.splice(0).forEach((args) => official(...args));
+  };
+  scriptEl.onerror = () => {
+    if (settings.debug_mode) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        `[plausible] failed to load ${scriptEl.src} — check plausible_host`
+      );
+    }
+  };
+  document.head.appendChild(scriptEl);
+
+  function track(name, props) {
+    send(name, props && Object.keys(props).length > 0 ? { props } : undefined);
   }
 
   // Private messages (and whispers, for post creation) are never tracked.
@@ -165,7 +198,8 @@ export default apiInitializer((api) => {
 
   // ---- Pageviews ----------------------------------------------------------
   // `page:changed` fires on the initial load and again on every Ember route
-  // transition, which is exactly the SPA coverage a plain <script> tag lacks.
+  // transition. We send these manually (the script's automatic pushState
+  // tracking is disabled in the manual variant) so the redacted URL is used.
   // Deduped by URL because some transitions re-fire for the same page.
   let lastPageviewUrl;
   let lastSearchTerm;
@@ -253,6 +287,9 @@ export default apiInitializer((api) => {
   }
 
   // ---- Outbound links -----------------------------------------------------
+  // Kept as our own listener (instead of the script's outbound-links
+  // extension) so clicks on private-message pages are dropped and the
+  // page URL attached to the event is the redacted one.
   if (settings.track_outbound_links) {
     const onClick = (event) => {
       if (event.type === "auxclick" && event.button !== 1) {
