@@ -1,0 +1,54 @@
+plausible_host:
+  type: string
+  default: "https://plausible.io"
+
+plausible_domain:
+  type: string
+  default: ""
+
+track_pageviews:
+  default: true
+
+track_topic_created:
+  default: true
+
+track_post_created:
+  default: true
+
+track_likes:
+  default: true
+
+track_post_bookmarks:
+  default: true
+
+track_topic_bookmarks:
+  default: true
+
+track_search:
+  default: true
+
+include_search_term:
+  default: false
+
+track_outbound_links:
+  default: true
+
+include_category_prop:
+  default: true
+
+track_logged_in_users:
+  default: true
+
+exclude_staff:
+  default: false
+
+forward_app_events:
+  type: list
+  list_type: compact
+  default: ""
+
+track_localhost:
+  default: false
+
+debug_mode:
+  default: false

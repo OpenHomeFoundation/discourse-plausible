@@ -1,0 +1,21 @@
+nl:
+  theme_metadata:
+    description: "Privacyvriendelijke Plausible Analytics voor Discourse: SPA-paginaweergaven plus aangepaste events (topics, berichten, likes, bladwijzers, zoekopdrachten, uitgaande links en elk appEvent dat je opgeeft) rechtstreeks naar de Plausible Events API — zonder extern script, zonder cookies, zonder CSP-wijzigingen."
+    settings:
+      plausible_host: "Basis-URL van je Plausible-instantie. Houd https://plausible.io voor Plausible Cloud of verwijs naar je zelfgehoste instantie, bijv. https://plausible.example.com."
+      plausible_domain: "Het domein van de site exact zoals geconfigureerd in Plausible (het data-domain) — dit is de site waaronder de events worden geregistreerd. Accepteert een kaal domein of een volledige URL. Laat leeg om de hostnaam van dit forum te gebruiken."
+      track_pageviews: "Een paginaweergave sturen bij het eerste laden en bij elke navigatie binnen de app."
+      track_topic_created: "Een 'Topic Created'-event sturen wanneer een gebruiker een nieuw topic aanmaakt. Privéberichten worden nooit geregistreerd."
+      track_post_created: "Een 'Post Created'-event sturen wanneer een gebruiker een reactie plaatst. Privéberichten en gefluisterde berichten worden nooit geregistreerd."
+      track_likes: "Een 'Post Liked'-event sturen wanneer een gebruiker een bericht liket (het verwijderen van een like wordt niet geregistreerd)."
+      track_post_bookmarks: "Een 'Post Bookmarked'-event sturen wanneer een gebruiker een bladwijzer voor een bericht toevoegt (verwijderingen worden niet geregistreerd)."
+      track_topic_bookmarks: "Een 'Topic Bookmarked'-event sturen wanneer een gebruiker een bladwijzer voor een heel topic toevoegt (verwijderingen worden niet geregistreerd)."
+      track_search: "Een 'Search'-event sturen wanneer een zoekopdracht op de zoekpagina (/search?q=…) wordt uitgevoerd."
+      include_search_term: "De zoekopdracht als 'term'-eigenschap aan 'Search'-events toevoegen. Standaard uit, omdat gebruikers soms persoonlijke informatie in de zoekfunctie typen."
+      track_outbound_links: "Een 'Outbound Link: Click'-event sturen (met de bestemming als 'url'-eigenschap) wanneer een bezoeker op een link naar een andere site klikt."
+      include_category_prop: "De categorienaam als 'category'-eigenschap toevoegen aan topic-, bericht-, like- en bladwijzer-events. Let op: dit omvat namen van besloten categorieën wanneer hun leden events veroorzaken."
+      track_logged_in_users: "Ingelogde gebruikers registreren. Zet uit om alleen anonieme bezoekers te registreren."
+      exclude_staff: "Stafleden (beheerders en moderatoren) nooit registreren, zodat interne activiteit de statistieken niet vertekent."
+      forward_app_events: "Geavanceerd: extra Discourse-appEvents die ongewijzigd als Plausible-events worden doorgestuurd, bijv. composer:opened. Elk ervan kan in Plausible als doel (goal) worden toegevoegd."
+      track_localhost: "Events ook sturen wanneer de site op localhost draait (wordt normaal overgeslagen, net als bij het officiële Plausible-script)."
+      debug_mode: "Elke event-payload in de browserconsole loggen. Op localhost worden events gelogd maar alleen verzonden als track_localhost is ingeschakeld."

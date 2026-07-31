@@ -1,0 +1,21 @@
+es:
+  theme_metadata:
+    description: "Plausible Analytics respetuoso con la privacidad para Discourse: páginas vistas de la SPA más eventos personalizados (temas, publicaciones, me gusta, marcadores, búsquedas, enlaces salientes y cualquier appEvent que indiques) enviados directamente a la Events API de Plausible — sin script externo, sin cookies, sin cambios de CSP."
+    settings:
+      plausible_host: "URL base de tu instancia de Plausible. Mantén https://plausible.io para Plausible Cloud o apunta a tu instancia autoalojada, p. ej. https://plausible.example.com."
+      plausible_domain: "El dominio del sitio exactamente como está configurado en Plausible (el data-domain): es el sitio bajo el que se registran los eventos. Acepta un dominio simple o una URL completa. Déjalo en blanco para usar el nombre de host de este foro."
+      track_pageviews: "Enviar una página vista en la carga inicial y en cada navegación dentro de la aplicación."
+      track_topic_created: "Enviar un evento 'Topic Created' cuando un usuario crea un tema nuevo. Los mensajes privados nunca se registran."
+      track_post_created: "Enviar un evento 'Post Created' cuando un usuario publica una respuesta. Los mensajes privados y los susurros nunca se registran."
+      track_likes: "Enviar un evento 'Post Liked' cuando a un usuario le gusta una publicación (quitar un me gusta no se registra)."
+      track_post_bookmarks: "Enviar un evento 'Post Bookmarked' cuando un usuario añade una publicación a marcadores (las eliminaciones no se registran)."
+      track_topic_bookmarks: "Enviar un evento 'Topic Bookmarked' cuando un usuario añade un tema completo a marcadores (las eliminaciones no se registran)."
+      track_search: "Enviar un evento 'Search' cuando se ejecuta una búsqueda en la página de búsqueda (/search?q=…)."
+      include_search_term: "Adjuntar la consulta de búsqueda como propiedad 'term' en los eventos 'Search'. Desactivado por defecto porque los usuarios a veces escriben información personal en la búsqueda."
+      track_outbound_links: "Enviar un evento 'Outbound Link: Click' (con el destino como propiedad 'url') cuando un visitante hace clic en un enlace a otro sitio."
+      include_category_prop: "Adjuntar el nombre de la categoría como propiedad 'category' en los eventos de temas, publicaciones, me gusta y marcadores. Nota: esto incluye los nombres de categorías restringidas si sus miembros generan eventos."
+      track_logged_in_users: "Registrar a los usuarios con sesión iniciada. Desactívalo para registrar solo visitantes anónimos."
+      exclude_staff: "No registrar nunca al staff (administradores y moderadores), para que la actividad interna no distorsione las estadísticas."
+      forward_app_events: "Avanzado: appEvents adicionales de Discourse que se reenvían tal cual como eventos de Plausible, p. ej. composer:opened. Cada uno puede añadirse como objetivo (goal) en Plausible."
+      track_localhost: "Enviar eventos también cuando el sitio se ejecuta en localhost (normalmente se omite, como en el script oficial de Plausible)."
+      debug_mode: "Registrar cada payload de evento en la consola del navegador. En localhost los eventos se registran pero no se envían salvo que track_localhost esté activado."

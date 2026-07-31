@@ -1,0 +1,21 @@
+en:
+  theme_metadata:
+    description: "Privacy-friendly Plausible Analytics for Discourse: SPA pageviews plus custom events (topics, posts, likes, bookmarks, searches, outbound links, and any appEvent you name) sent straight to the Plausible Events API — no external script, no cookies, no CSP changes."
+    settings:
+      plausible_host: "Base URL of your Plausible instance. Keep https://plausible.io for Plausible Cloud, or point it at your self-hosted instance, e.g. https://plausible.example.com."
+      plausible_domain: "The site's domain exactly as configured in Plausible (the data-domain) — this is the site the events are recorded under. Accepts a bare domain or a full URL. Leave blank to use this forum's hostname."
+      track_pageviews: "Send a pageview on the initial load and on every in-app navigation."
+      track_topic_created: "Send a 'Topic Created' event when a user creates a new topic. Private messages are never tracked."
+      track_post_created: "Send a 'Post Created' event when a user posts a reply. Private messages and whispers are never tracked."
+      track_likes: "Send a 'Post Liked' event when a user likes a post (removing a like is not tracked)."
+      track_post_bookmarks: "Send a 'Post Bookmarked' event when a user bookmarks a post (removals are not tracked)."
+      track_topic_bookmarks: "Send a 'Topic Bookmarked' event when a user bookmarks a whole topic (removals are not tracked)."
+      track_search: "Send a 'Search' event when a full-page search (/search?q=…) is executed."
+      include_search_term: "Attach the search query as a 'term' property on 'Search' events. Off by default because users sometimes type personal information into search."
+      track_outbound_links: "Send an 'Outbound Link: Click' event (with the destination as a 'url' property) when a visitor clicks a link to another site."
+      include_category_prop: "Attach the category name as a 'category' property on topic/post/like/bookmark events. Note: this includes names of restricted categories if their members trigger events."
+      track_logged_in_users: "Track logged-in users. Turn off to only track anonymous visitors."
+      exclude_staff: "Never track staff (admins and moderators), so internal activity doesn't skew your stats."
+      forward_app_events: "Advanced: extra Discourse appEvents to forward verbatim as Plausible events, e.g. composer:opened. Each becomes a goal you can add in Plausible."
+      track_localhost: "Also send events when the site runs on localhost (normally skipped, like the official Plausible script)."
+      debug_mode: "Log every event payload to the browser console. On localhost, events are logged but still not sent unless track_localhost is enabled."

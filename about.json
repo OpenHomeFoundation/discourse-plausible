@@ -1,0 +1,7 @@
+{
+  "name": "Plausible Analytics",
+  "component": true,
+  "authors": "Open Home Foundation",
+  "about_url": "https://github.com/OpenHomeFoundation/discourse-plausible",
+  "license_url": "https://github.com/OpenHomeFoundation/discourse-plausible/blob/main/LICENSE"
+}

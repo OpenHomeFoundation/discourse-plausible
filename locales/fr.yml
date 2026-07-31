@@ -1,0 +1,21 @@
+fr:
+  theme_metadata:
+    description: "Plausible Analytics respectueux de la vie privée pour Discourse : pages vues de la SPA plus événements personnalisés (sujets, messages, j'aime, signets, recherches, liens sortants et tout appEvent de votre choix) envoyés directement à l'Events API de Plausible — sans script externe, sans cookies, sans modification de la CSP."
+    settings:
+      plausible_host: "URL de base de votre instance Plausible. Conservez https://plausible.io pour Plausible Cloud ou pointez vers votre instance auto-hébergée, p. ex. https://plausible.example.com."
+      plausible_domain: "Le domaine du site exactement tel que configuré dans Plausible (le data-domain) : c'est le site sous lequel les événements sont enregistrés. Accepte un domaine simple ou une URL complète. Laissez vide pour utiliser le nom d'hôte de ce forum."
+      track_pageviews: "Envoyer une page vue au chargement initial et à chaque navigation dans l'application."
+      track_topic_created: "Envoyer un événement 'Topic Created' quand un utilisateur crée un nouveau sujet. Les messages privés ne sont jamais suivis."
+      track_post_created: "Envoyer un événement 'Post Created' quand un utilisateur publie une réponse. Les messages privés et les messages chuchotés ne sont jamais suivis."
+      track_likes: "Envoyer un événement 'Post Liked' quand un utilisateur aime un message (le retrait d'un j'aime n'est pas suivi)."
+      track_post_bookmarks: "Envoyer un événement 'Post Bookmarked' quand un utilisateur ajoute un message à ses signets (les suppressions ne sont pas suivies)."
+      track_topic_bookmarks: "Envoyer un événement 'Topic Bookmarked' quand un utilisateur ajoute un sujet entier à ses signets (les suppressions ne sont pas suivies)."
+      track_search: "Envoyer un événement 'Search' quand une recherche est exécutée sur la page de recherche (/search?q=…)."
+      include_search_term: "Joindre la requête de recherche comme propriété 'term' aux événements 'Search'. Désactivé par défaut, car les utilisateurs saisissent parfois des informations personnelles dans la recherche."
+      track_outbound_links: "Envoyer un événement 'Outbound Link: Click' (avec la destination comme propriété 'url') quand un visiteur clique sur un lien vers un autre site."
+      include_category_prop: "Joindre le nom de la catégorie comme propriété 'category' aux événements de sujets, messages, j'aime et signets. Remarque : cela inclut les noms des catégories restreintes si leurs membres déclenchent des événements."
+      track_logged_in_users: "Suivre les utilisateurs connectés. Désactivez pour ne suivre que les visiteurs anonymes."
+      exclude_staff: "Ne jamais suivre les responsables (administrateurs et modérateurs), afin que l'activité interne ne fausse pas vos statistiques."
+      forward_app_events: "Avancé : appEvents Discourse supplémentaires transférés tels quels comme événements Plausible, p. ex. composer:opened. Chacun peut être ajouté comme objectif (goal) dans Plausible."
+      track_localhost: "Envoyer aussi les événements quand le site tourne sur localhost (normalement ignoré, comme avec le script officiel de Plausible)."
+      debug_mode: "Consigner chaque payload d'événement dans la console du navigateur. Sur localhost, les événements sont consignés mais ne sont envoyés que si track_localhost est activé."
