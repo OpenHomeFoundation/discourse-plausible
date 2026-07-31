@@ -5,12 +5,18 @@ to [Plausible Analytics](https://plausible.io) — Cloud or self-hosted. Beyond
 basic page views it tracks topic creation, replies, likes, bookmarks, searches,
 outbound link clicks, and (optionally) **any Discourse appEvent you name**.
 
-It exists because a plain `<script>` tag in a theme's `</head>` only sees the
-first page load: Discourse is an Ember single-page app, so all subsequent
-navigation and user activity is invisible to it. This component hooks
-Discourse's client-side events instead.
+It exists because just pasting Plausible's snippet into a theme's `</head>`
+can't do any of the Discourse-specific work: hooking forum activity as custom
+events, keeping private messages out of your analytics, and redacting
+one-time-token URLs before they leave the browser.
 
 ## Compatibility
+
+Requires Discourse **3.3 or later**: the component injects the Plausible
+script from theme JavaScript, which Discourse's `strict-dynamic` CSP trusts
+automatically — no CSP settings to change. (On older Discourse versions you'd
+have to add your Plausible host to the `content_security_policy_script_src`
+site setting.)
 
 Event hooks (`topic:created`, `post:created`, `page:like-toggled`,
 `bookmarks:changed`) verified against Discourse core `main` as of July 2026.
@@ -19,27 +25,26 @@ to "that event isn't tracked" rather than a broken site.
 
 ## How it works
 
-- **No external script.** The component talks directly to Plausible's
-  [Events API][events-api] (`POST /api/event`) using the same wire format as
-  the official `script.js`. That means **no CSP changes**, nothing to
-  allowlist, no third-party script to load, and it works with Discourse's
-  strict CSP out of the box.
+- **The official Plausible script, in manual mode.** The component loads
+  [`script.manual.js`][manual] from your Plausible instance, so everything the
+  official script does — visit attribution, referrers, **engagement time and
+  scroll depth**, the `plausible_ignore` opt-out — works exactly as on any
+  other Plausible site. "Manual" means the script sends nothing on its own:
+  every event is triggered by the component, which applies the privacy rules
+  below first.
 - **Pageviews** are sent on `page:changed`, which fires on the initial load and
   on every in-app route transition (deduplicated by URL).
 - **Custom events** are subscribed via Discourse `appEvents`
   (`topic:created`, `post:created`, `page:like-toggled`,
   `bookmarks:changed`), searches are detected from the
-  `/search?q=…` route, and outbound clicks from a capture-phase click listener.
+  `/search?q=…` route, and outbound clicks from a capture-phase click listener
+  (the component's own, not the script's outbound-links extension, so the
+  private-message rule applies to those too).
 - **Privacy defaults:** no cookies, no user identifiers, private messages and
   whispers are never tracked, search terms are excluded unless you opt in, and
-  the `plausible_ignore` localStorage flag from the official script is honored.
+  the `plausible_ignore` localStorage flag is honored.
 
-Trade-off of not loading the official script: Plausible's newer
-engagement/scroll-depth signals aren't sent, so time-on-page style metrics
-won't populate. Visitor/visit counting works normally (it's done server-side
-by Plausible from IP + User-Agent).
-
-[events-api]: https://plausible.io/docs/events-api
+[manual]: https://plausible.io/docs/custom-locations
 
 ## Events sent
 
@@ -55,7 +60,9 @@ by Plausible from IP + User-Agent).
 | `Outbound Link: Click` | A visitor clicks a link to another site          | `url`           | `track_outbound_links`  |
 | *(your own)*           | Any appEvent listed in `forward_app_events`      | —               | `forward_app_events`    |
 
-Every event has its own on/off setting in the component's admin UI.
+Every event has its own on/off setting in the component's admin UI. On top of
+these, the official script sends its own `engagement` events automatically,
+powering the time-on-page and scroll-depth metrics in the dashboard.
 
 ## Setup in Plausible
 
@@ -84,7 +91,7 @@ as full pages, so `/login` and `/signup` can be tracked as pageview goals.
 
 | Setting                  | Default                | What it does                                            |
 | ------------------------ | ---------------------- | ------------------------------------------------------- |
-| `plausible_host`         | `https://plausible.io` | Where events are sent — your Plausible instance         |
+| `plausible_host`         | `https://plausible.io` | Your Plausible instance — the script is loaded from (and events sent to) here |
 | `plausible_domain`       | *(forum hostname)*     | Which Plausible site records the events (`data-domain`) |
 | `track_pageviews`        | on                     | SPA pageviews                                           |
 | `track_topic_created`    | on                     | `Topic Created` events                                  |
@@ -131,7 +138,10 @@ Two escape hatches, no code changes required for the first:
   This is enforced centrally: on a private-message page (the PM itself or the
   messages inbox) **no event of any kind is sent** — not pageviews, not
   outbound clicks, not forwarded appEvents, not `window.plausible()` calls —
-  because a PM's URL contains its title-derived slug.
+  because a PM's URL contains its title-derived slug. One consequence of the
+  official script measuring engagement against the last *sent* pageview: time
+  spent reading a PM can be attributed to the previously viewed public page.
+  The PM's URL itself is never sent.
 - URLs of one-time-token pages (password reset, email login, account
   activation, email confirmation, invite redemption, account association) are
   redacted to `…/redacted` before sending, so tokens never leave the browser.

@@ -1,6 +1,6 @@
 de:
   theme_metadata:
-    description: "Datenschutzfreundliches Plausible Analytics für Discourse: SPA-Seitenaufrufe plus benutzerdefinierte Events (Themen, Beiträge, Likes, Lesezeichen, Suchen, ausgehende Links und jedes beliebige appEvent) direkt an die Plausible Events API — ohne externes Skript, ohne Cookies, ohne CSP-Änderungen."
+    description: "Datenschutzfreundliches Plausible Analytics für Discourse: lädt das offizielle Plausible-Skript für Seitenaufrufe, Verweildauer und Scrolltiefe, plus benutzerdefinierte Events (Themen, Beiträge, Likes, Lesezeichen, Suchen, ausgehende Links und jedes beliebige appEvent) — ohne Cookies, und private Nachrichten verlassen nie den Browser."
     settings:
       plausible_host: "Basis-URL deiner Plausible-Instanz. Für Plausible Cloud https://plausible.io beibehalten oder auf deine selbst gehostete Instanz zeigen lassen, z. B. https://plausible.example.com."
       plausible_domain: "Die Domain der Website genau wie in Plausible konfiguriert (die data-domain) — unter dieser Website werden die Events erfasst. Akzeptiert eine reine Domain oder eine vollständige URL. Leer lassen, um den Hostnamen dieses Forums zu verwenden."

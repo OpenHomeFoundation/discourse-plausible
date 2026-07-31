@@ -1,6 +1,6 @@
 nl:
   theme_metadata:
-    description: "Privacyvriendelijke Plausible Analytics voor Discourse: SPA-paginaweergaven plus aangepaste events (topics, berichten, likes, bladwijzers, zoekopdrachten, uitgaande links en elk appEvent dat je opgeeft) rechtstreeks naar de Plausible Events API — zonder extern script, zonder cookies, zonder CSP-wijzigingen."
+    description: "Privacyvriendelijke Plausible Analytics voor Discourse: laadt het officiële Plausible-script voor paginaweergaven, engagementtijd en scrolldiepte, plus aangepaste events (topics, berichten, likes, bladwijzers, zoekopdrachten, uitgaande links en elk appEvent dat je opgeeft) — zonder cookies, en privéberichten verlaten nooit de browser."
     settings:
       plausible_host: "Basis-URL van je Plausible-instantie. Houd https://plausible.io voor Plausible Cloud of verwijs naar je zelfgehoste instantie, bijv. https://plausible.example.com."
       plausible_domain: "Het domein van de site exact zoals geconfigureerd in Plausible (het data-domain) — dit is de site waaronder de events worden geregistreerd. Accepteert een kaal domein of een volledige URL. Laat leeg om de hostnaam van dit forum te gebruiken."
