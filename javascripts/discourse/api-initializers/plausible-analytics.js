@@ -29,6 +29,9 @@ export default apiInitializer((api) => {
   if (currentUser?.staff && settings.exclude_staff) {
     return;
   }
+  if (currentUser?.admin && settings.exclude_admins) {
+    return;
+  }
 
   const isLocalhost =
     window.location.protocol === "file:" ||
@@ -55,19 +58,30 @@ export default apiInitializer((api) => {
     return `${origin}${pathname}${search}`;
   }
 
-  // The privacy contract: nothing that happens on a private-message page is
-  // sent, no matter which feature produced the event — a PM's URL contains
-  // its title-derived slug. Enforced centrally in send() below.
-  function onPrivatePage() {
+  // The privacy contract: nothing that happens on an excluded page is sent,
+  // no matter which feature produced the event. Private-message pages are
+  // always excluded (a PM's URL contains its title-derived slug); admin and
+  // personal pages are excluded by their settings. Enforced centrally in
+  // send() below; returns the reason for the debug log, or null.
+  function excludedPageReason() {
     const routeName = router?.currentRouteName || "";
     if (routeName.startsWith("userPrivateMessages")) {
-      return true;
+      return "private-message page";
     }
     if (routeName === "topic" || routeName.startsWith("topic.")) {
       const topic = api.container.lookup("controller:topic")?.model;
-      return topic?.archetype === "private_message";
+      if (topic?.archetype === "private_message") {
+        return "private-message page";
+      }
     }
-    return false;
+    const { pathname } = window.location;
+    if (settings.exclude_admin_pages && /^\/admin(\/|$)/.test(pathname)) {
+      return "admin page";
+    }
+    if (settings.exclude_personal_pages && /^\/(u|my)(\/|$)/.test(pathname)) {
+      return "personal page";
+    }
+    return null;
   }
 
   // ---- The official Plausible script --------------------------------------
@@ -75,7 +89,7 @@ export default apiInitializer((api) => {
   // talking to the Events API directly, so the script's engagement and
   // scroll-depth tracking work. "manual" means no automatic pageviews: we
   // trigger every event ourselves, so the URL redaction and the
-  // private-message rule above are applied before anything leaves the
+  // page-exclusion rules above are applied before anything leaves the
   // browser. Engagement events reuse the URL of the last pageview we sent,
   // so they inherit the redaction too. The script also handles the
   // plausible_ignore localStorage opt-out and referrers natively.
@@ -95,10 +109,11 @@ export default apiInitializer((api) => {
   const pending = []; // events triggered before the script finished loading
 
   function send(name, options) {
-    if (onPrivatePage()) {
+    const excluded = excludedPageReason();
+    if (excluded) {
       if (settings.debug_mode) {
         // eslint-disable-next-line no-console
-        console.log("[plausible] dropped (private-message page)", name);
+        console.log(`[plausible] dropped (${excluded})`, name);
       }
       return;
     }

@@ -41,8 +41,9 @@ to "that event isn't tracked" rather than a broken site.
   (the component's own, not the script's outbound-links extension, so the
   private-message rule applies to those too).
 - **Privacy defaults:** no cookies, no user identifiers, private messages and
-  whispers are never tracked, search terms are excluded unless you opt in, and
-  the `plausible_ignore` localStorage flag is honored.
+  whispers are never tracked, admin pages send nothing by default, search
+  terms are excluded unless you opt in, and the `plausible_ignore`
+  localStorage flag is honored.
 
 [manual]: https://plausible.io/docs/custom-locations
 
@@ -105,6 +106,9 @@ as full pages, so `/login` and `/signup` can be tracked as pageview goals.
 | `include_category_prop`  | on                     | Attach the category name to content events              |
 | `track_logged_in_users`  | on                     | Turn off to track only anonymous visitors               |
 | `exclude_staff`          | off                    | Never track admins/moderators                           |
+| `exclude_admins`         | off                    | Never track admins (moderators still tracked)           |
+| `exclude_admin_pages`    | on                     | No events at all on admin pages (`/admin…`)             |
+| `exclude_personal_pages` | off                    | No events at all on `/u/…` and `/my/…` pages            |
 | `forward_app_events`     | *(empty)*              | Extra appEvents to forward verbatim                     |
 | `track_localhost`        | off                    | Also send events from localhost                         |
 | `debug_mode`             | off                    | Log every payload to the browser console                |
@@ -140,8 +144,13 @@ Two escape hatches, no code changes required for the first:
   outbound clicks, not forwarded appEvents, not `window.plausible()` calls —
   because a PM's URL contains its title-derived slug. One consequence of the
   official script measuring engagement against the last *sent* pageview: time
-  spent reading a PM can be attributed to the previously viewed public page.
-  The PM's URL itself is never sent.
+  spent on an untracked page (a PM, or an excluded admin/personal page) can
+  be attributed to the previously viewed tracked page. The untracked URL
+  itself is never sent.
+- The same no-events-at-all rule covers admin pages (`/admin…`) by default
+  (`exclude_admin_pages`) — their URLs and search filters can reveal internal
+  details — and, opt-in via `exclude_personal_pages`, the user profile and
+  preferences pages (`/u/…`, `/my/…`), whose URLs contain usernames.
 - URLs of one-time-token pages (password reset, email login, account
   activation, email confirmation, invite redemption, account association) are
   redacted to `…/redacted` before sending, so tokens never leave the browser.
